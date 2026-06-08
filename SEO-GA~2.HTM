@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO Content Gap Analyzer — TurboTenant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tt-blue: #2370A3;
+      --tt-blue-dark: #1B5680;
+      --tt-charcoal: #231F20;
+      --tt-navy: #023A6D;
+      --tt-cyan: #00C8FF;
+      --tt-green: #04BF8D;
+      --tt-red: #E5484D;
+      --tt-surface: #F5F6F8;
+      --tt-border: #E6E9F0;
+      --tt-body: #45556C;
+      --tt-muted: #7A8699;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      font-size: 16px;
+      color: var(--tt-body);
+      background: var(--tt-surface);
+      min-height: 100vh;
+    }
+
+    .tt-header {
+      background: white;
+      border-bottom: 2px solid var(--tt-blue);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tt-header-text .eyebrow {
+      font-family: 'Poppins', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tt-blue);
+      margin-bottom: 2px;
+    }
+    .tt-header-text h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--tt-charcoal);
+      line-height: 1.2;
+    }
+    .tt-header-text .sub {
+      font-size: 12px;
+      color: var(--tt-muted);
+      margin-top: 2px;
+    }
+    .tt-logo { height: 28px; width: auto; }
+
+    .main {
+      max-width: 740px;
+      margin: 32px auto;
+      padding: 0 24px 48px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--tt-border);
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--tt-charcoal);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--tt-border);
+    }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 560px) { .keys-grid { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--tt-charcoal);
+      margin-bottom: 5px;
+    }
+    .label-hint {
+      font-weight: 400;
+      color: var(--tt-muted);
+      font-size: 12px;
+      display: block;
+      margin-bottom: 6px;
+      margin-top: 1px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--tt-border);
+      border-radius: 6px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 14px;
+      color: var(--tt-charcoal);
+      background: white;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input::placeholder { color: var(--tt-muted); }
+    input:focus {
+      outline: none;
+      border-color: var(--tt-blue);
+      box-shadow: 0 0 0 3px rgba(35, 112, 163, 0.12);
+    }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 42px; }
+    .toggle-vis {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      cursor: pointer; color: var(--tt-muted);
+      padding: 4px; display: flex; align-items: center;
+      transition: color 0.15s;
+    }
+    .toggle-vis:hover { color: var(--tt-blue); }
+
+    .comp-rows { display: flex; flex-direction: column; gap: 8px; }
+    .comp-row { display: flex; gap: 8px; align-items: center; }
+    .comp-row input { flex: 1; }
+
+    .btn-remove {
+      width: 34px; height: 34px; flex-shrink: 0;
+      border: 1px solid var(--tt-border);
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--tt-muted);
+      transition: all 0.15s;
+    }
+    .btn-remove:hover { border-color: var(--tt-red); color: var(--tt-red); background: #FFF5F5; }
+
+    .btn-add-row {
+      margin-top: 8px;
+      background: none;
+      border: 1px dashed var(--tt-border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--tt-blue);
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .btn-add-row:hover { border-color: var(--tt-blue); background: rgba(35,112,163,0.04); }
+
+    .btn-primary {
+      background: var(--tt-blue);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 28px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--tt-blue-dark); }
+    .btn-primary:disabled { background: var(--tt-muted); cursor: not-allowed; opacity: 0.7; }
+
+    .progress-wrap { margin-top: 16px; display: none; }
+    .progress-wrap.show { display: block; }
+    .progress-steps { display: flex; flex-direction: column; gap: 6px; }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--tt-muted);
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid var(--tt-border);
+      transition: all 0.2s;
+    }
+    .step.active { color: var(--tt-blue); border-color: rgba(35,112,163,0.3); background: rgba(35,112,163,0.04); }
+    .step.done   { color: var(--tt-green); border-color: rgba(4,191,141,0.25); background: rgba(4,191,141,0.04); }
+    .step.error  { color: var(--tt-red); border-color: rgba(229,72,77,0.25); background: #FFF5F5; }
+
+    .step-icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+
+    .spinner-sm {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(35,112,163,0.2);
+      border-top-color: var(--tt-blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #B91C1C;
+      margin-top: 12px;
+      display: none;
+      line-height: 1.5;
+    }
+    .error-box.show { display: block; }
+
+    .result-card {
+      background: white;
+      border: 1px solid var(--tt-border);
+      border-top: 3px solid var(--tt-blue);
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin-top: 24px;
+      display: none;
+    }
+    .result-card.show { display: block; }
+
+    .result-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .keyword-pill {
+      background: rgba(35,112,163,0.08);
+      color: var(--tt-blue);
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .run-date { font-size: 12px; color: var(--tt-muted); }
+
+    .result-heading {
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--tt-charcoal);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--tt-border);
+    }
+    .result-body {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--tt-body);
+      white-space: pre-wrap;
+    }
+
+    .sources-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--tt-border);
+    }
+    .sources-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tt-muted);
+      margin-bottom: 8px;
+    }
+    .source-item {
+      font-size: 12px;
+      color: var(--tt-muted);
+      padding: 3px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-all;
+    }
+    .source-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--tt-cyan);
+      flex-shrink: 0;
+    }
+
+    .key-note {
+      font-size: 12px;
+      color: var(--tt-muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .key-note a { color: var(--tt-blue); text-decoration: none; }
+    .key-note a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="tt-header">
+  <div class="tt-header-text">
+    <div class="eyebrow">Marketing Tools</div>
+    <h1>SEO Content Gap Analyzer</h1>
+    <div class="sub">Scrape, compare, and surface what competitors cover that you don't</div>
+  </div>
+  <svg class="tt-logo" viewBox="0 0 135 40" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" fill-rule="evenodd">
+      <path d="M21.157 36.567c0-.183.045-.456.091-.683l1.54-5.799h3.195l.635-2.365h-3.196l.885-3.298h-2.743l-.883 3.298h-1.519l-.634 2.365h1.517l-1.608 6.094c-.136.455-.204.933-.204 1.388 0 1.433 1.065 2.365 2.991 2.365.84 0 1.587-.136 2.245-.432l.634-2.388c-.59.251-1.201.386-1.745.386-.793 0-1.2-.319-1.2-.932" fill="#2370A3"/>
+      <path d="M35.388 27.72h-2.813l-1.813 6.754c-.476 1.774-1.745 3.002-3.287 3.002-1.314 0-2.062-.682-2.062-1.888 0-.341.068-.841.16-1.205l1.79-6.663H24.37l-1.745 6.55c-.181.704-.363 1.478-.363 2.115 0 2.205 1.428 3.593 3.647 3.593 1.518 0 2.675-.841 3.627-1.796l-.408 1.547h2.742l3.196-12.008h-.24z" fill="#2370A3"/>
+      <path d="M46.015 30.403l.771-2.91c-2.13-.137-3.693 1.023-5.007 2.934l.702-2.707h-2.741l-3.196 12.008h2.743l1.2-4.458c.884-3.32 2.968-4.867 5.372-4.867h.156z" fill="#2370A3"/>
+      <path d="M51.483 37.635c-1.79 0-3.015-1.296-3.015-3.047 0-2.547 2.108-4.753 4.306-4.753 1.7 0 2.833 1.137 2.833 2.979 0 2.661-1.881 4.821-4.124 4.821m2.311-10.165c-1.562 0-2.741.75-3.829 1.842l1.654-6.185h-2.742l-4.42 16.601h2.743l.566-2.139c.725 1.343 1.926 2.389 4.033 2.389 3.445 0 6.662-3.115 6.662-7.368 0-3.184-1.994-5.14-4.668-5.14" fill="#2370A3"/>
+      <path d="M64.859 37.613c-1.813 0-3.059-1.16-3.059-3.184 0-2.138 1.744-4.571 4.1-4.571 1.813 0 3.06 1.16 3.06 3.184 0 2.183-1.79 4.571-4.1 4.571m1.2-10.143c-3.852 0-6.98 3.388-6.98 7.05 0 3.16 2.198 5.48 5.62 5.48 3.807 0 6.98-3.366 6.98-7.026 0-3.184-2.199-5.504-5.62-5.504" fill="#2370A3"/>
+      <path d="M75.917 35.975V30.085h3.22v-2.365h-3.22v-3.298h-2.74v3.298h-1.52v2.365h1.52v6.322c0 2.638 1.426 3.524 3.443 3.524 1.02 0 1.79-.227 2.47-.614v-2.251c-.544.273-1.088.41-1.7.41-.93 0-1.473-.433-1.473-1.501" fill="#231F20"/>
+      <path d="M81.809 32.882c.25-1.865 1.428-3.16 3.105-3.16 1.813 0 2.855 1.387 3.036 3.16h-6.141zm3.127-5.412c-3.422 0-5.845 2.82-5.845 6.277 0 3.73 2.673 6.253 6.141 6.253 2.197 0 3.76-.887 4.894-2.252l-1.61-1.432c-.95.932-1.902 1.432-3.24 1.432-1.767 0-3.127-1.091-3.443-3.047h8.792c.022-.273.045-.5.045-.75 0-3.479-1.926-6.48-5.734-6.48z" fill="#231F20"/>
+      <path d="M98.102 27.47c-1.858 0-2.968.978-3.739 2.115v-1.865h-2.742v12.008h2.742v-6.777c0-1.864 1.11-2.978 2.697-2.978 1.63 0 2.56 1.068 2.56 2.933v6.822h2.743v-7.642c0-2.796-1.564-4.616-4.26-4.616" fill="#231F20"/>
+      <path d="M111.246 35.384c0 1.5-1.359 2.523-3.172 2.523-1.292 0-2.311-.636-2.311-1.773v-.046c0-1.228 1.019-1.932 2.741-1.932 1.065 0 2.04.205 2.742.478v.75zm-2.605-7.845c-1.948 0-3.24.409-4.555 1l.748 2.206c1.087-.455 2.085-.751 3.421-.751 1.904 0 2.946.91 2.946 2.57v.296c-.93-.296-1.859-.5-3.308-.5-2.788 0-4.85 1.273-4.85 3.866v.045c0 2.41 1.994 3.706 4.26 3.706 1.813 0 3.06-.75 3.875-1.729v1.479h2.72v-7.118c0-3.207-1.722-5.071-5.257-5.071z" fill="#231F20"/>
+      <path d="M121.83 27.47c-1.858 0-2.969.978-3.739 2.115v-1.865h-2.742v12.008h2.742v-6.777c0-1.864 1.11-2.978 2.697-2.978 1.63 0 2.56 1.068 2.56 2.933v6.822h2.742v-7.642c0-2.796-1.563-4.616-4.26-4.616" fill="#231F20"/>
+      <path d="M134.112 30.085v-2.365h-3.219v-3.298h-2.742v3.298h-1.518v2.365h1.518v6.322c0 2.638 1.427 3.524 3.444 3.524 1.02 0 1.79-.227 2.47-.614v-2.251c-.544.273-1.088.41-1.7.41-.93 0-1.473-.433-1.501v-5.89h3.22z" fill="#231F20"/>
+      <polygon fill="#2370A3" points="16.821 29.987 17.195 27.864 9.323 27.864 8.947 29.998"/>
+      <polygon fill="#2370A3" points="15.339 37.683 15.712 35.559 7.84 35.559 7.464 37.694"/>
+      <polygon fill="#2370A3" points="15.836 33.738 16.209 31.614 0.375 31.614 0 33.749"/>
+      <path d="M81.248 4.563c0-.223.181-.404.402-.404h5.123c.222 0 .403.181.403.404v3.53L81.248 11.682V4.563zM134.457 17.589L105.606.778c-1.815-1.058-4.644-1.034-6.44.054l-10.267 6.217V4.563c0-1.176-.953-2.133-2.126-2.133h-5.123c-1.172 0-2.126.957-2.126 2.133v8.163l-8.046 4.872c-.517.313-.683.986-.371 1.504.312.519.984.686 1.5.373L100.294 2.709c1.117-.677 3.087-.693 4.215.05l28.85 16.81c.172.1.361.148.547.148.377 0 .743-.195.946-.546.302-.523.125-1.194-.396-1.582z" fill="#231F20"/>
+    </g>
+  </svg>
+</div>
+
+<div class="main">
+
+  <!-- API Keys -->
+  <div class="card">
+    <div class="card-title">API Keys</div>
+    <div class="keys-grid">
+      <div class="form-group">
+        <label>Firecrawl API Key</label>
+        <span class="label-hint">Scrapes the pages — <a href="https://firecrawl.dev" target="_blank">firecrawl.dev</a></span>
+        <div class="pw-wrap">
+          <input type="password" id="fcKey" placeholder="fc-xxxxxxxxxxxxxxxx">
+          <button class="toggle-vis" type="button" onclick="toggleVis('fcKey','fcKeyIcon')" title="Show/hide">
+            <svg id="fcKeyIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Anthropic API Key</label>
+        <span class="label-hint">Runs the analysis — <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></span>
+        <div class="pw-wrap">
+          <input type="password" id="anthropicKey" placeholder="sk-ant-xxxxxxxxxxxxxxxx">
+          <button class="toggle-vis" type="button" onclick="toggleVis('anthropicKey','anthropicKeyIcon')" title="Show/hide">
+            <svg id="anthropicKeyIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="key-note">Keys stay in your browser — they're never sent anywhere except the respective APIs.</p>
+  </div>
+
+  <!-- Inputs -->
+  <div class="card">
+    <div class="card-title">Pages to Analyze</div>
+
+    <div class="form-group">
+      <label>Our Page URL</label>
+      <input type="url" id="ourUrl" placeholder="https://www.turbotenant.com/...">
+    </div>
+
+    <div class="form-group">
+      <label>Target Keyword</label>
+      <input type="text" id="keyword" placeholder="e.g. online rental application">
+    </div>
+
+    <div class="form-group">
+      <label>Exclude Domains <span style="font-weight:400;color:var(--tt-muted);font-size:12px;margin-left:4px;">Optional — comma-separated, e.g. turbotenant.com, reddit.com</span></label>
+      <input type="text" id="excludeDomains" placeholder="turbotenant.com, reddit.com, quora.com">
+    </div>
+  </div>
+
+  <div style="background:rgba(35,112,163,0.06);border:1px solid rgba(35,112,163,0.2);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--tt-blue);line-height:1.5;">
+    <strong>Auto-discovery on:</strong> Firecrawl will search Google for your target keyword, scrape the top 3 ranking pages, and compare them against yours. No need to pick competitors manually.
+  </div>
+
+  <button class="btn-primary" id="runBtn" onclick="runAnalysis()" type="button">
+    Analyze Content Gap
+  </button>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-steps" id="progressSteps"></div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-meta">
+      <span class="keyword-pill" id="resultKeyword"></span>
+      <span class="run-date" id="resultDate"></span>
+    </div>
+    <div class="result-heading">Content Gap Analysis</div>
+    <div class="result-body" id="resultBody"></div>
+    <div class="sources-section">
+      <div class="sources-label">Pages scraped</div>
+      <div id="sourcesList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ── Key visibility toggle ── */
+  function toggleVis(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const isPass = inp.type === 'password';
+    inp.type = isPass ? 'text' : 'password';
+    document.getElementById(iconId).innerHTML = isPass
+      ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`
+      : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+
+  /* ── Progress steps ── */
+  let stepEls = [];
+
+  function initSteps(labels) {
+    const container = document.getElementById('progressSteps');
+    container.innerHTML = '';
+    stepEls = [];
+    labels.forEach(label => {
+      const el = document.createElement('div');
+      el.className = 'step';
+      el.innerHTML = `
+        <span class="step-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+        </span>
+        <span>${label}</span>`;
+      container.appendChild(el);
+      stepEls.push(el);
+    });
+    document.getElementById('progressWrap').classList.add('show');
+  }
+
+  function setStep(i, state) {
+    const el = stepEls[i];
+    if (!el) return;
+    el.className = 'step ' + state;
+    const icon = el.querySelector('.step-icon');
+    if (state === 'active') {
+      icon.innerHTML = '<div class="spinner-sm"></div>';
+    } else if (state === 'done') {
+      icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    } else if (state === 'error') {
+      icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    }
+  }
+
+  /* ── Helpers ── */
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    box.textContent = msg;
+    box.classList.add('show');
+  }
+  function clearError() {
+    document.getElementById('errorBox').textContent = '';
+    document.getElementById('errorBox').classList.remove('show');
+  }
+
+  /* ── Firecrawl SERP search — returns top N competitor pages with content ── */
+  async function searchCompetitors(keyword, ourUrl, excludeDomains, fcKey, limit = 5) {
+    const ourDomain = new URL(ourUrl).hostname.replace(/^www\./, '');
+    const excluded = [ourDomain, ...excludeDomains.split(',').map(d => d.trim()).filter(Boolean)]
+      .map(d => d.replace(/^www\./, '').toLowerCase());
+
+    const resp = await fetch('https://api.firecrawl.dev/v1/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${fcKey}` },
+      body: JSON.stringify({
+        query: keyword,
+        limit,
+        scrapeOptions: { formats: ['markdown'] }
+      })
+    });
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => resp.statusText);
+      if (resp.status === 401) throw new Error('Firecrawl: invalid API key');
+      if (resp.status === 402) throw new Error('Firecrawl: credit limit reached');
+      throw new Error(`Firecrawl search ${resp.status}: ${txt.slice(0, 200)}`);
+    }
+    const data = await resp.json();
+    if (!data.success) throw new Error(`Firecrawl search failed: ${data.error || 'unknown error'}`);
+
+    const results = (data.data || []).filter(r => {
+      try {
+        const domain = new URL(r.url).hostname.replace(/^www\./, '').toLowerCase();
+        return !excluded.some(ex => domain === ex || domain.endsWith('.' + ex));
+      } catch { return false; }
+    });
+
+    if (!results.length) throw new Error('No competitor results found for that keyword. Try a different keyword or adjust your exclude list.');
+
+    return results.slice(0, 3).map(r => ({
+      url: r.url,
+      content: (r.markdown || r.description || '').slice(0, 8000)
+    }));
+  }
+
+  /* ── Firecrawl scrape ── */
+  async function scrapeUrl(url, fcKey) {
+    const resp = await fetch('https://api.firecrawl.dev/v1/scrape', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${fcKey}`
+      },
+      body: JSON.stringify({ url, formats: ['markdown'] })
+    });
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => resp.statusText);
+      if (resp.status === 401) throw new Error(`Firecrawl: invalid API key — check your key at firecrawl.dev`);
+      if (resp.status === 402) throw new Error(`Firecrawl: credit limit reached — check usage at firecrawl.dev`);
+      throw new Error(`Firecrawl ${resp.status} scraping ${url}: ${txt.slice(0, 200)}`);
+    }
+    const data = await resp.json();
+    if (!data.success) throw new Error(`Firecrawl failed for ${url}: ${data.error || 'unknown error'}`);
+    const md = data.data?.markdown || data.markdown || '';
+    return md.slice(0, 8000);
+  }
+
+  /* ── Anthropic analysis ── */
+  async function analyze(ourUrl, ourContent, competitors, keyword, anthropicKey) {
+    const competitorBlocks = competitors.map((c, i) =>
+      `### Competitor ${i + 1}: ${c.url}\n${c.content}`
+    ).join('\n\n---\n\n');
+
+    const prompt = `You are an SEO content strategist for TurboTenant, a property management SaaS. Analyze the content gap between TurboTenant's page and competitor pages for the target keyword.
+
+Target keyword: "${keyword}"
+
+### Our Page (${ourUrl})
+${ourContent}
+
+---
+
+${competitorBlocks}
+
+Write a focused content gap analysis covering:
+1. Sections or structural elements competitors have that our page is missing
+2. Topics or angles competitors address around the keyword that we don't cover
+3. One concrete, actionable recommendation for what to add or change on our page
+
+Be specific — reference actual content from the pages. Write in flowing prose, no bullet points. Keep it to 4–6 sentences.`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': anthropicKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 600,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => resp.statusText);
+      if (resp.status === 401) throw new Error(`Anthropic: invalid API key — check your key at console.anthropic.com`);
+      if (resp.status === 429) throw new Error(`Anthropic: rate limit hit — wait a moment and try again`);
+      throw new Error(`Anthropic ${resp.status}: ${txt.slice(0, 200)}`);
+    }
+
+    const data = await resp.json();
+    return data.content?.[0]?.text || JSON.stringify(data);
+  }
+
+  /* ── Main runner ── */
+  async function runAnalysis() {
+    clearError();
+    document.getElementById('resultCard').classList.remove('show');
+    document.getElementById('progressWrap').classList.remove('show');
+
+    const fcKey          = document.getElementById('fcKey').value.trim();
+    const anthropicKey   = document.getElementById('anthropicKey').value.trim();
+    const ourUrl         = document.getElementById('ourUrl').value.trim();
+    const keyword        = document.getElementById('keyword').value.trim();
+    const excludeDomains = document.getElementById('excludeDomains').value.trim();
+
+    if (!fcKey)        return showError('Enter your Firecrawl API key.');
+    if (!anthropicKey) return showError('Enter your Anthropic API key.');
+    if (!ourUrl)       return showError('Enter your page URL.');
+    if (!keyword)      return showError('Enter a target keyword.');
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+
+    initSteps([
+      'Scraping our page',
+      `Searching SERP for "${keyword}"`,
+      'Running gap analysis'
+    ]);
+
+    try {
+      setStep(0, 'active');
+      const ourContent = await scrapeUrl(ourUrl, fcKey);
+      setStep(0, 'done');
+
+      setStep(1, 'active');
+      const competitors = await searchCompetitors(keyword, ourUrl, excludeDomains, fcKey);
+      setStep(1, 'done');
+
+      setStep(2, 'active');
+      const analysis = await analyze(ourUrl, ourContent, competitors, keyword, anthropicKey);
+      setStep(2, 'done');
+
+      document.getElementById('resultKeyword').textContent = keyword;
+      document.getElementById('resultDate').textContent =
+        'Run ' + new Date().toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      document.getElementById('resultBody').textContent = analysis;
+
+      const sourcesList = document.getElementById('sourcesList');
+      sourcesList.innerHTML = '';
+      [{ url: ourUrl }, ...competitors].forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'source-item';
+        el.innerHTML = `<span class="source-dot"></span><span>${s.url}</span>`;
+        sourcesList.appendChild(el);
+      });
+
+      document.getElementById('resultCard').classList.add('show');
+
+    } catch (err) {
+      stepEls.forEach((el, i) => {
+        if (el.classList.contains('active')) setStep(i, 'error');
+      });
+      showError(err.message || 'An unexpected error occurred.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
